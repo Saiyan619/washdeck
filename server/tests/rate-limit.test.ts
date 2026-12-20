@@ -13,8 +13,8 @@ vi.mock('@clerk/express', () => ({
   clerkClient: {},
 }));
 
-const { app } = await import('./app.js');
-const { pool } = await import('./db/index.js');
+const { app } = await import('../src/app.js');
+const { pool } = await import('../src/db/index.js');
 
 let server: Server;
 let url: string;

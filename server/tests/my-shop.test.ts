@@ -13,9 +13,9 @@ vi.mock('@clerk/express', () => ({
   clerkClient: {},
 }));
 
-const { app } = await import('./app.js');
-const { db, pool } = await import('./db/index.js');
-const { services, shops, users } = await import('./db/schema.js');
+const { app } = await import('../src/app.js');
+const { db, pool } = await import('../src/db/index.js');
+const { services, shops, users } = await import('../src/db/schema.js');
 
 const ownerA = `test_${randomUUID()}`;
 const ownerB = `test_${randomUUID()}`;

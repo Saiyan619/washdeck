@@ -13,10 +13,10 @@ vi.mock('@clerk/express', () => ({
   clerkClient: {},
 }));
 
-const { app } = await import('./app.js');
-const { db, pool } = await import('./db/index.js');
-const { orderItems, orders, orderStatus, services, shops, users } = await import('./db/schema.js');
-const { transitions } = await import('./lib/order-status.js');
+const { app } = await import('../src/app.js');
+const { db, pool } = await import('../src/db/index.js');
+const { orderItems, orders, orderStatus, services, shops, users } = await import('../src/db/schema.js');
+const { transitions } = await import('../src/lib/order-status.js');
 
 const id = () => `test_${randomUUID()}`;
 const customer = id();

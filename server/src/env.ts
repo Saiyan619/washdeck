@@ -2,8 +2,9 @@ import 'dotenv/config';
 import { z } from 'zod';
 
 const envSchema = z.object({
-  PORT: z.coerce.number().int().positive().default(4000),
-  CLIENT_ORIGIN: z.url(),
+  PORT: z.coerce.number().int().positive().default(5000),
+  // Browsers send the origin without a trailing slash, so one typed by mistake is dropped.
+  CLIENT_ORIGIN: z.url().transform((url) => new URL(url).origin),
   // Per user. The defaults are well above normal use.
   WRITES_PER_MINUTE: z.coerce.number().int().positive().default(30),
   ORDERS_PER_10_MINUTES: z.coerce.number().int().positive().default(10),

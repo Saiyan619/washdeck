@@ -3,9 +3,9 @@ import type { AddressInfo } from 'node:net';
 import express from 'express';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { z } from 'zod';
-import { AppError } from '../lib/errors.js';
-import { errorHandler, notFoundHandler } from './error-handler.js';
-import { startTestServer } from '../test-helpers.js';
+import { AppError } from '../src/lib/errors.js';
+import { errorHandler, notFoundHandler } from '../src/middleware/error-handler.js';
+import { startTestServer } from './test-helpers.js';
 
 let server: Server;
 let url: string;

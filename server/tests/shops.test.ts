@@ -5,7 +5,7 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
-import { distanceKm } from './lib/distance.js';
+import { distanceKm } from '../src/lib/distance.js';
 import { startTestServer } from './test-helpers.js';
 
 vi.mock('@clerk/express', () => ({
@@ -14,9 +14,9 @@ vi.mock('@clerk/express', () => ({
   clerkClient: {},
 }));
 
-const { app } = await import('./app.js');
-const { db, pool } = await import('./db/index.js');
-const { services, shops, users } = await import('./db/schema.js');
+const { app } = await import('../src/app.js');
+const { db, pool } = await import('../src/db/index.js');
+const { services, shops, users } = await import('../src/db/schema.js');
 
 // One degree of latitude is about 111 km. "corner" is inside the 25 km box but outside the circle.
 const testShops = [

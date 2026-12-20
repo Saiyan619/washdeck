@@ -15,11 +15,11 @@ vi.mock('@clerk/express', () => ({
   clerkClient: { users: { updateUserMetadata } },
 }));
 
-const { app } = await import('./app.js');
-const { db, pool } = await import('./db/index.js');
-const { users } = await import('./db/schema.js');
-const { requireRole, requireUser } = await import('./middleware/auth.js');
-const { errorHandler } = await import('./middleware/error-handler.js');
+const { app } = await import('../src/app.js');
+const { db, pool } = await import('../src/db/index.js');
+const { users } = await import('../src/db/schema.js');
+const { requireRole, requireUser } = await import('../src/middleware/auth.js');
+const { errorHandler } = await import('../src/middleware/error-handler.js');
 
 const createdIds: string[] = [];
 let server: Server;
