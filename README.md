@@ -1,4 +1,4 @@
-# Washdeck
+# Washdeck V1
 
 A marketplace for laundry shops in Nigeria. Shops list their services and prices. Customers find a shop nearby, send an order request and follow it live until it's done.
 
