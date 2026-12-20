@@ -43,8 +43,8 @@ export function ShopDetail() {
   const goBack = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/customer'));
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 p-4 py-8">
-      <Button variant="ghost" onClick={goBack}>
+    <main className="mx-auto max-w-5xl space-y-6 p-4 py-8">
+      <Button variant="ghost" onClick={goBack} className="-ml-3 px-3 text-muted-foreground">
         <ArrowLeft />
         Back to shops
       </Button>
@@ -63,9 +63,9 @@ export function ShopDetail() {
       {shop && (
         <>
           <div className="space-y-2">
-            <h1 className="text-2xl font-semibold">{shop.name}</h1>
+            <h1 className="font-heading text-3xl font-semibold">{shop.name}</h1>
             <ShopRating average={shop.averageRating} count={shop.reviewCount} />
-            {!shop.isOpen && <Badge variant="destructive">Not taking orders right now</Badge>}
+            {!shop.isOpen && <Badge variant="secondary">Not taking orders right now</Badge>}
             <p className="flex gap-2 text-muted-foreground">
               <MapPin className="mt-1 size-4 shrink-0" aria-hidden />
               {shop.address}
@@ -75,31 +75,33 @@ export function ShopDetail() {
               {shop.openingHours ?? 'Opening hours not given'}
             </p>
           </div>
-          {shop.isOpen && shop.services.length > 0 ? (
-            <OrderForm shop={shop} />
-          ) : (
-            <Card>
-              <CardHeader>
-                <CardTitle>Services and prices</CardTitle>
-              </CardHeader>
-              <CardContent>
-                {shop.services.length === 0 && (
-                  <p className="text-muted-foreground">This shop hasn't listed any services yet.</p>
-                )}
-                <ul className="divide-y">
-                  {shop.services.map((service) => (
-                    <li key={service.id} className="flex justify-between gap-4 py-3">
-                      <span className="min-w-0">{service.name}</span>
-                      <span className="shrink-0 font-medium">{formatKobo(service.price)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
-          )}
-          <BaseMap center={shop} zoom={15} className="h-56">
-            <Marker position={shop} icon={pinIcon} alt={shop.name} />
-          </BaseMap>
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            {shop.isOpen && shop.services.length > 0 ? (
+              <OrderForm shop={shop} />
+            ) : (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Services and prices</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {shop.services.length === 0 && (
+                    <p className="text-muted-foreground">This shop hasn't listed any services yet.</p>
+                  )}
+                  <ul className="divide-y">
+                    {shop.services.map((service) => (
+                      <li key={service.id} className="flex justify-between gap-4 py-3">
+                        <span className="min-w-0">{service.name}</span>
+                        <span className="shrink-0 font-medium">{formatKobo(service.price)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            )}
+            <BaseMap center={shop} zoom={15} className="h-56 lg:h-80">
+              <Marker position={shop} icon={pinIcon} alt={shop.name} />
+            </BaseMap>
+          </div>
         </>
       )}
     </main>

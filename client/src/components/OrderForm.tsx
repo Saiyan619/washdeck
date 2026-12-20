@@ -75,10 +75,10 @@ export function OrderForm({ shop }: { shop: ShopDetails }) {
             {shop.services.map((service) => {
               const quantity = quantityOf(service.id);
               return (
-                <li key={service.id} className="flex items-center justify-between gap-4 py-3">
+                <li key={service.id} className={`-mx-5 flex items-center justify-between gap-4 px-5 py-3 ${quantity > 0 ? 'bg-accent' : ''}`}>
                   <div className="min-w-0">
                     <p className="font-medium">{service.name}</p>
-                    <p className="text-muted-foreground">{formatKobo(service.price)}</p>
+                    <p className="text-sm text-muted-foreground">{formatKobo(service.price)}</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <Button
@@ -187,9 +187,9 @@ export function OrderForm({ shop }: { shop: ShopDetails }) {
 
           <ErrorAlert message={error} />
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t pt-5">
             <div>
-              <p className="font-semibold">Estimated total: {formatKobo(estimate)}</p>
+              <p className="font-heading text-xl font-semibold">Estimated total: {formatKobo(estimate)}</p>
               <p className="text-sm text-muted-foreground">You agree the final price and pay the shop directly.</p>
             </div>
             <Button type="submit" size="lg" disabled={sending || chosen.length === 0}>

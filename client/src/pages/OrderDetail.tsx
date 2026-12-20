@@ -6,6 +6,7 @@ import { ErrorAlert } from '@/components/ErrorAlert';
 import { BaseMap, pinIcon } from '@/components/map';
 import { ReviewCard } from '@/components/ReviewCard';
 import { StatusBadge } from '@/components/StatusBadge';
+import { WashingLine } from '@/components/WashingLine';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -41,7 +42,7 @@ function PhoneLink({ phone }: { phone: string }) {
   return (
     <p className="flex gap-2">
       <Phone className="mt-0.5 size-4 shrink-0" aria-hidden />
-      <a className="underline" href={`tel:${phone.replace(/[^+\d]/g, '')}`}>
+      <a className="font-medium text-primary underline underline-offset-4" href={`tel:${phone.replace(/[^+\d]/g, '')}`}>
         {phone}
       </a>
     </p>
@@ -85,7 +86,7 @@ export function OrderDetail() {
 
   return (
     <main className="mx-auto max-w-3xl space-y-6 p-4 py-8">
-      <Button asChild variant="ghost">
+      <Button asChild variant="ghost" className="-ml-3 px-3 text-muted-foreground">
         <Link to={isShop ? '/shop/orders' : '/customer/orders'}>
           <ArrowLeft />
           All orders
@@ -103,7 +104,7 @@ export function OrderDetail() {
         <>
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-2xl font-semibold">Order {orderNumber(order.id)}</h1>
+              <h1 className="font-heading text-3xl font-semibold">Order {orderNumber(order.id)}</h1>
               <StatusBadge status={order.status} />
             </div>
             <p className="text-muted-foreground">
@@ -111,6 +112,8 @@ export function OrderDetail() {
               {formatDateTime(order.createdAt)}
             </p>
           </div>
+
+          <WashingLine status={order.status} />
 
           {actions.length > 0 && (
             <div className="flex gap-3">
@@ -158,15 +161,15 @@ export function OrderDetail() {
             <CardContent className="space-y-4">
               <ul className="divide-y">
                 {order.items.map((item) => (
-                  <li key={item.id} className="flex justify-between gap-4 py-3">
+                  <li key={item.id} className="flex justify-between gap-4 py-3 first:pt-0">
                     <span className="min-w-0">
                       {item.quantity} × {item.name}
-                      <span className="block text-muted-foreground">{formatKobo(item.unitPrice)} each</span>
+                      <span className="block text-sm text-muted-foreground">{formatKobo(item.unitPrice)} each</span>
                     </span>
                     <span className="shrink-0 font-medium">{formatKobo(item.unitPrice * item.quantity)}</span>
                   </li>
                 ))}
-                <li className="flex justify-between gap-4 py-3 font-semibold">
+                <li className="flex items-baseline justify-between gap-4 pt-4 font-heading text-xl font-semibold">
                   <span>Estimated total</span>
                   <span className="shrink-0">{formatKobo(order.total)}</span>
                 </li>

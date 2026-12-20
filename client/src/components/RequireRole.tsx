@@ -1,6 +1,8 @@
-import { Navigate, NavLink, Outlet } from 'react-router';
+import { createPortal } from 'react-dom';
+import { Navigate, NavLink, Outlet, useOutletContext } from 'react-router';
 import { useMe, type Role } from '@/lib/me';
 import { RealtimeProvider } from '@/lib/realtime';
+import type { NavSlot } from './SignedInLayout';
 
 const links: Record<Role, { to: string; label: string }[]> = {
   customer: [
@@ -16,22 +18,27 @@ const links: Record<Role, { to: string; label: string }[]> = {
 // For navigation only. The server enforces roles.
 export function RequireRole({ role }: { role: Role }) {
   const { me } = useMe();
+  const navSlot = useOutletContext<NavSlot>();
   if (me.role !== role) return <Navigate to="/home" replace />;
+
+  const nav = (
+    <nav className="flex gap-6">
+      {links[role].map(({ to, label }) => (
+        <NavLink
+          key={to}
+          to={to}
+          end
+          className="-mb-px border-b-3 border-transparent py-3 font-medium text-muted-foreground hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:text-primary sm:py-4"
+        >
+          {label}
+        </NavLink>
+      ))}
+    </nav>
+  );
 
   return (
     <RealtimeProvider>
-      <nav className="flex gap-6 border-b px-4">
-        {links[role].map(({ to, label }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end
-            className="border-b-2 border-transparent py-3 text-sm font-medium text-muted-foreground hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:text-foreground"
-          >
-            {label}
-          </NavLink>
-        ))}
-      </nav>
+      {navSlot && createPortal(nav, navSlot)}
       <Outlet />
     </RealtimeProvider>
   );

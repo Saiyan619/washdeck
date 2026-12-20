@@ -3,7 +3,7 @@ import { Star } from 'lucide-react';
 const STARS = [1, 2, 3, 4, 5];
 
 const starClass = (filled: boolean) =>
-  filled ? 'fill-amber-500 text-amber-500' : 'text-muted-foreground';
+  filled ? 'fill-primary text-primary' : 'text-input';
 
 // A shop's average, such as "4.3 (12 reviews)".
 export function ShopRating({ average, count }: { average: number | null; count: number }) {

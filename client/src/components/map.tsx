@@ -1,20 +1,15 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import iconUrl from 'leaflet/dist/images/marker-icon.png';
-import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png';
-import shadowUrl from 'leaflet/dist/images/marker-shadow.png';
 import type { ReactNode, Ref } from 'react';
 import { MapContainer, TileLayer } from 'react-leaflet';
+import pinUrl from '@/assets/pin.svg';
 import type { Location } from '@/lib/geolocation';
 
-// Leaflet can't find its own marker images once Vite has bundled them.
 export const pinIcon = L.icon({
-  iconUrl,
-  iconRetinaUrl,
-  shadowUrl,
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [0, -36],
+  iconUrl: pinUrl,
+  iconSize: [34, 44],
+  iconAnchor: [17, 43],
+  popupAnchor: [0, -38],
 });
 
 // wrap() keeps the longitude valid if the map was scrolled past the date line.
@@ -34,7 +29,7 @@ type Props = {
 export function BaseMap({ center, zoom, className, ref, children }: Props) {
   return (
     // isolate keeps the map's layers from covering menus.
-    <div className="isolate overflow-hidden rounded-lg border">
+    <div className="isolate overflow-hidden rounded-xl border">
       <MapContainer ref={ref} center={center} zoom={zoom} className={className}>
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

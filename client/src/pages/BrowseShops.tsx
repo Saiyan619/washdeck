@@ -2,9 +2,11 @@ import { List, LocateFixed, Map as MapIcon, Search } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { ErrorAlert } from '@/components/ErrorAlert';
+import { EmptyState } from '@/components/EmptyState';
 import { Field } from '@/components/Field';
 import { NearbyMap } from '@/components/NearbyMap';
-import { ShopCard } from '@/components/ShopCard';
+import { RowList } from '@/components/RowList';
+import { ShopRow } from '@/components/ShopRow';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -13,6 +15,7 @@ import { errorMessage, useApi } from '@/lib/api';
 import { findAreas, type Area } from '@/lib/geocode';
 import { getCurrentLocation, type Location } from '@/lib/geolocation';
 import type { NearbyShop } from '@/lib/shop';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 
 const RADIUS_OPTIONS = ['5', '10', '25', '50', '100'];
 const DEFAULT_RADIUS = '25';
@@ -28,6 +31,8 @@ export function BrowseShops() {
   const lng = params.get('lng');
   const radius = params.get('radius') ?? DEFAULT_RADIUS;
   const view = params.get('view') === 'map' ? 'map' : 'list';
+  // Wide screens show the list and the map together.
+  const isWide = useMediaQuery('(min-width: 64rem)');
   const center = lat && lng ? { lat: Number(lat), lng: Number(lng) } : null;
 
   // Null while loading.
@@ -127,16 +132,72 @@ export function BrowseShops() {
   }
 
   function emptyMessage() {
-    if (center) return `No shops found within ${radius} km. Try a bigger distance or another area.`;
-    if (q) return `No shops match "${q}".`;
-    return 'No shops have joined yet. Please check back soon.';
+    if (center) return `There are none within ${radius} km. Try a bigger distance or another area.`;
+    if (q) return `Nothing matches "${q}". Check the spelling or try another name.`;
+    return 'Shops will appear here as they join.';
   }
 
-  return (
-    <main className="mx-auto max-w-3xl space-y-6 p-4 py-8">
-      <h1 className="text-2xl font-semibold">Find a laundry shop</h1>
+  const distance = center && (
+    <Select value={radius} onValueChange={(next) => updateSearch({ radius: next })}>
+      <SelectTrigger aria-label="Search distance">
+        <SelectValue placeholder="Distance" />
+      </SelectTrigger>
+      <SelectContent>
+        {RADIUS_OPTIONS.map((km) => (
+          <SelectItem key={km} value={km}>
+            Within {km} km
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
 
-      <form onSubmit={search} className="space-y-3">
+  const count = (
+    <p className="text-sm text-muted-foreground" role="status">
+      {shops && (shops.length === 1 ? '1 shop' : `${shops.length} shops`)}
+    </p>
+  );
+
+  const list = (
+    <div>
+      {!shops && !loadError && (
+        <div className="space-y-4" role="status" aria-label="Loading shops">
+          <Skeleton className="h-28" />
+          <Skeleton className="h-28" />
+        </div>
+      )}
+      {shops?.length === 0 && (
+        <EmptyState title={q || center ? 'No shops found' : 'No shops yet'} text={emptyMessage()}>
+          {(q || center) && (
+            <Button variant="outline" onClick={() => updateSearch({ q: '', near: '', lat: '', lng: '' })}>
+              Show all shops
+            </Button>
+          )}
+        </EmptyState>
+      )}
+      {shops && shops.length > 0 && (
+        <RowList>
+          {shops.map((shop) => (
+            <ShopRow key={shop.id} shop={shop} />
+          ))}
+        </RowList>
+      )}
+    </div>
+  );
+
+  const map = (
+    <NearbyMap
+      center={center}
+      shops={shops ?? []}
+      onSearchHere={(location) => updateSearch(placeParams('Map area', location))}
+    />
+  );
+
+  return (
+    <main className="mx-auto max-w-6xl space-y-6 p-4 py-8">
+      <h1 className="font-heading text-3xl font-semibold">Find a laundry shop</h1>
+
+      <form onSubmit={search} className="space-y-4 rounded-xl border bg-card p-4 sm:p-5">
         <div className="flex flex-wrap items-end gap-3">
           {/* The keys refill a field when its part of the search changes some other way. */}
           <Field
@@ -189,68 +250,50 @@ export function BrowseShops() {
         </div>
       )}
 
-      <Tabs value={view} onValueChange={(next) => updateSearch({ view: next })}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <TabsList>
-            <TabsTrigger value="list">
-              <List />
-              List
-            </TabsTrigger>
-            <TabsTrigger value="map">
-              <MapIcon />
-              Map
-            </TabsTrigger>
-          </TabsList>
-          {center && (
-            <Select value={radius} onValueChange={(next) => updateSearch({ radius: next })}>
-              <SelectTrigger aria-label="Search distance">
-                <SelectValue placeholder="Distance" />
-              </SelectTrigger>
-              <SelectContent>
-                {RADIUS_OPTIONS.map((km) => (
-                  <SelectItem key={km} value={km}>
-                    Within {km} km
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        </div>
+      <div className="space-y-4">
+        <ErrorAlert message={loadError} />
+        {loadError && (
+          <Button variant="outline" onClick={() => setAttempt(attempt + 1)}>
+            Try again
+          </Button>
+        )}
 
-        <div className="space-y-4 pt-2">
-          <ErrorAlert message={loadError} />
-          {loadError && (
-            <Button variant="outline" onClick={() => setAttempt(attempt + 1)}>
-              Try again
-            </Button>
-          )}
-          {shops && (
-            <p className="text-sm text-muted-foreground" role="status">
-              {shops.length === 0 ? emptyMessage() : shops.length === 1 ? '1 shop' : `${shops.length} shops`}
-            </p>
-          )}
-
-          <TabsContent value="list" className="space-y-4">
-            {!shops && !loadError && (
-              <div className="space-y-4" role="status" aria-label="Loading shops">
-                <Skeleton className="h-28" />
-                <Skeleton className="h-28" />
-              </div>
-            )}
-            {shops?.map((shop) => (
-              <ShopCard key={shop.id} shop={shop} />
-            ))}
-          </TabsContent>
-
-          <TabsContent value="map">
-            <NearbyMap
-              center={center}
-              shops={shops ?? []}
-              onSearchHere={(location) => updateSearch(placeParams('Map area', location))}
-            />
-          </TabsContent>
-        </div>
-      </Tabs>
+        {isWide ? (
+          <>
+            <div className="flex min-h-10 items-center justify-between gap-3">
+              {count}
+              {distance}
+            </div>
+            <div className="grid grid-cols-2 items-start gap-6">
+              {list}
+              {map}
+            </div>
+          </>
+        ) : (
+          <Tabs value={view} onValueChange={(next) => updateSearch({ view: next })} className="gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <TabsList>
+                <TabsTrigger value="list">
+                  <List />
+                  List
+                </TabsTrigger>
+                <TabsTrigger value="map">
+                  <MapIcon />
+                  Map
+                </TabsTrigger>
+              </TabsList>
+              {distance}
+            </div>
+            {count}
+            <TabsContent value="list" className="text-base">
+              {list}
+            </TabsContent>
+            <TabsContent value="map" className="text-base">
+              {map}
+            </TabsContent>
+          </Tabs>
+        )}
+      </div>
 
       <p className="text-xs text-muted-foreground">
         Area search uses data ©{' '}

@@ -1,5 +1,7 @@
 import { ClerkFailed, SignIn, SignUp } from '@clerk/react';
-import { Navigate, Route, Routes } from 'react-router';
+import type { ReactNode } from 'react';
+import { Link, Navigate, Route, Routes } from 'react-router';
+import { Logo } from './components/Logo';
 import { RequireRole } from './components/RequireRole';
 import { SignedInLayout } from './components/SignedInLayout';
 import { Toaster } from './components/ui/sonner';
@@ -19,7 +21,16 @@ function Home() {
   return <Navigate to={me.role === 'customer' ? '/customer' : '/shop'} replace />;
 }
 
-const authPage = 'flex min-h-screen items-center justify-center p-4';
+function AuthPage({ children }: { children: ReactNode }) {
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center gap-8 p-4">
+      <Link to="/" className="rounded-md">
+        <Logo />
+      </Link>
+      {children}
+    </main>
+  );
+}
 
 export function App() {
   return (
@@ -31,8 +42,8 @@ export function App() {
       </ClerkFailed>
       <Routes>
         <Route path="/" element={<Welcome />} />
-        <Route path="/sign-in/*" element={<div className={authPage}><SignIn /></div>} />
-        <Route path="/sign-up/*" element={<div className={authPage}><SignUp /></div>} />
+        <Route path="/sign-in/*" element={<AuthPage><SignIn /></AuthPage>} />
+        <Route path="/sign-up/*" element={<AuthPage><SignUp /></AuthPage>} />
 
         <Route element={<SignedInLayout />}>
           <Route path="/home" element={<Home />} />

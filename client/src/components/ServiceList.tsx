@@ -113,7 +113,7 @@ export function ServiceList({ services, onChange }: ServiceListProps) {
         {services.length === 0 && <p className="text-muted-foreground">No services yet. Add your first one below.</p>}
         <ul className="divide-y">
           {services.map((service) => (
-            <li key={service.id} className="py-3">
+            <li key={service.id} className="py-3 first:pt-0">
               {editingId === service.id ? (
                 <ServiceForm
                   service={service}

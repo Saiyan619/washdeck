@@ -54,7 +54,7 @@ export function MyShop() {
   if (shop === null || editing) {
     return (
       <main className="mx-auto max-w-2xl space-y-6 p-4 py-8">
-        <h1 className="text-2xl font-semibold">{shop ? 'Edit shop' : 'Set up your shop'}</h1>
+        <h1 className="font-heading text-3xl font-semibold">{shop ? 'Edit shop' : 'Set up your shop'}</h1>
         <ShopForm
           shop={shop ?? undefined}
           onSaved={(saved) => {
@@ -68,10 +68,10 @@ export function MyShop() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl space-y-8 p-4 py-8">
+    <main className="mx-auto max-w-3xl space-y-8 p-4 py-8">
       <section className="space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1 className="min-w-0 text-2xl font-semibold">{shop.name}</h1>
+          <h1 className="min-w-0 font-heading text-3xl font-semibold">{shop.name}</h1>
           <Button variant="outline" onClick={() => setEditing(true)}>
             Edit shop
           </Button>

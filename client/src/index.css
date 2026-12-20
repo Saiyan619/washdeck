@@ -2,11 +2,24 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+@import "@fontsource-variable/gabarito";
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+    --animate-swing: swing 900ms ease-out;
+
+    @keyframes swing {
+      0% { rotate: 0deg; }
+      25% { rotate: 9deg; }
+      50% { rotate: -6deg; }
+      75% { rotate: 3deg; }
+      100% { rotate: 0deg; }
+    }
+}
+
 @theme inline {
-    --font-heading: var(--font-sans);
+    --font-heading: 'Gabarito Variable', 'Geist Variable', sans-serif;
     --font-sans: 'Geist Variable', sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
@@ -33,6 +46,24 @@
     --color-secondary: var(--secondary);
     --color-primary-foreground: var(--primary-foreground);
     --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-requested: var(--requested);
+    --color-requested-tint: var(--requested-tint);
+    --color-requested-cloth: var(--requested-cloth);
+    --color-accepted: var(--accepted);
+    --color-accepted-tint: var(--accepted-tint);
+    --color-accepted-cloth: var(--accepted-cloth);
+    --color-in-progress: var(--in-progress);
+    --color-in-progress-tint: var(--in-progress-tint);
+    --color-in-progress-cloth: var(--in-progress-cloth);
+    --color-ready: var(--ready);
+    --color-ready-tint: var(--ready-tint);
+    --color-ready-cloth: var(--ready-cloth);
+    --color-completed: var(--completed);
+    --color-completed-tint: var(--completed-tint);
+    --color-completed-cloth: var(--completed-cloth);
+    --color-stopped: var(--stopped);
+    --color-stopped-tint: var(--stopped-tint);
     --color-popover-foreground: var(--popover-foreground);
     --color-popover: var(--popover);
     --color-card-foreground: var(--card-foreground);
@@ -48,30 +79,50 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Foam for the page, water for actions, steel for neutrals. Only order statuses use other colours. */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
+    --background: #f6f8f9;
+    --foreground: #0f1b2d;
+    --card: #ffffff;
+    --card-foreground: #0f1b2d;
+    --popover: #ffffff;
+    --popover-foreground: #0f1b2d;
+    --primary: #0e7490;
+    --primary-hover: #155e75;
+    --primary-foreground: #ffffff;
+    --secondary: #e3e9ee;
+    --secondary-foreground: #0f1b2d;
+    --muted: #eef2f5;
+    --muted-foreground: #5b6b7a;
+    --accent: #e6f4f8;
+    --accent-foreground: #0f1b2d;
+    --destructive: #b42318;
+    --border: #dde3e8;
+    --input: #84919d;
+    --ring: #0e7490;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
+    /* Each status has a text colour, a pale tint, and a cloth colour for the washing line. */
+    --requested: #92400e;
+    --requested-tint: #fef3c7;
+    --requested-cloth: #efb13a;
+    --accepted: #1e40af;
+    --accepted-tint: #dbeafe;
+    --accepted-cloth: #5b8fe0;
+    --in-progress: #5b21b6;
+    --in-progress-tint: #ede9fe;
+    --in-progress-cloth: #9a7bdb;
+    --ready: #166534;
+    --ready-tint: #dcfce7;
+    --ready-cloth: #58ae74;
+    --completed: #475569;
+    --completed-tint: #e2e8ee;
+    --completed-cloth: #a3b1bf;
+    --stopped: #991b1b;
+    --stopped-tint: #fee2e2;
     --radius: 0.625rem;
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.145 0 0);
@@ -131,4 +182,13 @@
   html {
     @apply font-sans;
     }
+}
+
+/* Leaflet sets its own font and link colour. */
+div.leaflet-container {
+  font-family: inherit;
+}
+div.leaflet-container .leaflet-popup-content a {
+  color: var(--primary);
+  font-weight: 500;
 }

@@ -4,7 +4,7 @@ A marketplace for laundry shops in Nigeria. Shops list their services and prices
 
 Pickup, delivery and payment are arranged directly between the shop and the customer, outside the app.
 
-It isn't deployed yet. To try it, [run it locally](#run-it-locally).
+**Live app:** https://washdeck-weld.vercel.app. You can also [run it locally](#run-it-locally).
 
 ## What it does
 
@@ -123,7 +123,7 @@ You need Node 22.12 or newer, Postgres, and a free [Clerk](https://clerk.com) ap
 cd server && npm test
 ```
 
-The tests use the database in `server/.env` and delete the rows they create. They cover roles and ownership, every possible order status change, simultaneous updates, and who receives live messages.
+The tests are in `server/tests`. They use the database in `server/.env` and delete the rows they create. They cover roles and ownership, every possible order status change, simultaneous updates, and who receives live messages.
 
 ## Tradeoffs
 

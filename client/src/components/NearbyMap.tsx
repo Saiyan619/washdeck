@@ -32,8 +32,8 @@ export function NearbyMap({ center, shops, onSearchHere }: Props) {
 
   return (
     <div className="space-y-3">
-      <BaseMap ref={setMap} center={center ?? LAGOS} zoom={12} className="h-[60vh] min-h-80">
-        {center && <CircleMarker center={center} radius={8} pathOptions={{ color: '#b91c1c', fillOpacity: 0.6 }} />}
+      <BaseMap ref={setMap} center={center ?? LAGOS} zoom={12} className="h-[60vh] min-h-80 lg:h-[70vh]">
+        {center && <CircleMarker center={center} radius={8} pathOptions={{ color: '#0f1b2d', fillOpacity: 0.5 }} />}
         {shops.map((shop) => (
           <Marker key={shop.id} position={shop} icon={pinIcon} alt={shop.name}>
             <Popup>
@@ -55,7 +55,7 @@ export function NearbyMap({ center, shops, onSearchHere }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
           Move the map to another area, then search there.
-          {center && ' The red dot is where you searched.'}
+          {center && ' The dark dot is where you searched.'}
         </p>
         <Button variant="outline" onClick={() => map && onSearchHere(toLocation(map.getCenter()))}>
           Search this area
