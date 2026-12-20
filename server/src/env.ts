@@ -1,0 +1,22 @@
+import 'dotenv/config';
+import { z } from 'zod';
+
+const envSchema = z.object({
+  PORT: z.coerce.number().int().positive().default(4000),
+  CLIENT_ORIGIN: z.url(),
+  // Per user. The defaults are well above normal use.
+  WRITES_PER_MINUTE: z.coerce.number().int().positive().default(30),
+  ORDERS_PER_10_MINUTES: z.coerce.number().int().positive().default(10),
+  DATABASE_URL: z.string().min(1),
+  CLERK_PUBLISHABLE_KEY: z.string().startsWith('pk_'),
+  CLERK_SECRET_KEY: z.string().startsWith('sk_'),
+});
+
+const result = envSchema.safeParse(process.env);
+
+if (!result.success) {
+  console.error(`Invalid environment variables:\n${z.prettifyError(result.error)}`);
+  process.exit(1);
+}
+
+export const env = result.data;
