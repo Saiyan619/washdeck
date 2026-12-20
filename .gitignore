@@ -11,3 +11,8 @@ dist/
 # Project notes stay on this computer. Only the main README is shared.
 *.md
 !/README.md
+
+# AI assistant tools, not part of the app
+.agents/
+.claude/
+.windsurf/

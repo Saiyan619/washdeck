@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { statusLabels, type OrderStatus } from '@/lib/order';
+import { garments, pegs } from './garments';
 
 type Stage = {
   status: OrderStatus;
@@ -20,7 +21,7 @@ const stages: Stage[] = [
     cloth: 'fill-requested-cloth stroke-requested',
     text: 'text-requested',
     drop: 8,
-    shape: <path d="M16 6 6 11 2 22l8 3 2-3v26h24V22l2 3 8-3-4-11-10-5c-3 6-13 6-16 0Z" />,
+    shape: garments.shirt,
   },
   {
     status: 'accepted',
@@ -28,7 +29,7 @@ const stages: Stage[] = [
     cloth: 'fill-accepted-cloth stroke-accepted',
     text: 'text-accepted',
     drop: 15,
-    shape: <path d="M12 6h24l4 44H28l-4-28-4 28H8Z" />,
+    shape: garments.trousers,
   },
   {
     status: 'in_progress',
@@ -36,7 +37,7 @@ const stages: Stage[] = [
     cloth: 'fill-in-progress-cloth stroke-in-progress',
     text: 'text-in-progress',
     drop: 15,
-    shape: <path d="M14 6h5c1 7 9 7 10 0h5l-2 16 9 28H7l9-28Z" />,
+    shape: garments.dress,
   },
   {
     status: 'ready',
@@ -44,7 +45,7 @@ const stages: Stage[] = [
     cloth: 'fill-ready-cloth stroke-ready',
     text: 'text-ready',
     drop: 8,
-    shape: <path d="M9 6h30v42H9ZM9 37h30M9 42h30" />,
+    shape: garments.towel,
   },
 ];
 
@@ -53,7 +54,7 @@ const folded: Stage = {
   label: 'Completed',
   cloth: 'fill-completed-cloth stroke-completed',
   text: 'text-completed',
-  shape: <path d="M8 31h30a4 4 0 0 1 0 8H8ZM6 39h34a4 4 0 0 1 0 8H6ZM8 47h32a4 4 0 0 1 0 8H8Z" />,
+  shape: garments.folded,
 };
 
 const allStages = [...stages, folded];
@@ -95,7 +96,7 @@ export function WashingLine({ status }: { status: OrderStatus }) {
                 <g className={reached ? stage.cloth : 'fill-card stroke-input'} strokeWidth="1.5" strokeLinejoin="round">
                   {stage.shape}
                 </g>
-                {stage !== folded && <path d="M15 -3v12M33 -3v12" className="stroke-foreground stroke-3" />}
+                {stage !== folded && pegs}
               </svg>
             </div>
             <span className={isCurrent ? `font-semibold ${stage.text}` : 'text-muted-foreground'}>

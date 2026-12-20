@@ -1,25 +1,12 @@
 import { ClerkFailed, SignIn, SignUp } from '@clerk/react';
-import type { ReactNode } from 'react';
-import { Link, Navigate, Route, Routes } from 'react-router';
+import { lazy, Suspense, type ReactNode } from 'react';
+import { Link, Route, Routes } from 'react-router';
 import { Logo } from './components/Logo';
-import { RequireRole } from './components/RequireRole';
-import { SignedInLayout } from './components/SignedInLayout';
-import { Toaster } from './components/ui/sonner';
-import { useMe } from './lib/me';
-import { BrowseShops } from './pages/BrowseShops';
-import { ChooseRole } from './pages/ChooseRole';
-import { MyShop } from './pages/MyShop';
-import { OrderDetail } from './pages/OrderDetail';
-import { CustomerOrders, ShopOrders } from './pages/OrderList';
-import { ShopDetail } from './pages/ShopDetail';
-import { Welcome } from './pages/Welcome';
+import { Message } from './components/Message';
+import { Landing } from './pages/landing/Landing';
 
-// Sends a signed-in user to the right place for their role.
-function Home() {
-  const { me } = useMe();
-  if (!me.role) return <Navigate to="/choose-role" replace />;
-  return <Navigate to={me.role === 'customer' ? '/customer' : '/shop'} replace />;
-}
+// Loaded separately, so visitors don't download the maps and order screens to read the front page.
+const SignedInApp = lazy(() => import('./SignedInApp'));
 
 function AuthPage({ children }: { children: ReactNode }) {
   return (
@@ -41,29 +28,19 @@ export function App() {
         </p>
       </ClerkFailed>
       <Routes>
-        <Route path="/" element={<Welcome />} />
+        <Route path="/" element={<Landing />} />
         <Route path="/sign-in/*" element={<AuthPage><SignIn /></AuthPage>} />
         <Route path="/sign-up/*" element={<AuthPage><SignUp /></AuthPage>} />
 
-        <Route element={<SignedInLayout />}>
-          <Route path="/home" element={<Home />} />
-          <Route path="/choose-role" element={<ChooseRole />} />
-          <Route element={<RequireRole role="customer" />}>
-            <Route path="/customer" element={<BrowseShops />} />
-            <Route path="/customer/shops/:id" element={<ShopDetail />} />
-            <Route path="/customer/orders" element={<CustomerOrders />} />
-            <Route path="/customer/orders/:id" element={<OrderDetail />} />
-          </Route>
-          <Route element={<RequireRole role="shop_owner" />}>
-            <Route path="/shop" element={<MyShop />} />
-            <Route path="/shop/orders" element={<ShopOrders />} />
-            <Route path="/shop/orders/:id" element={<OrderDetail />} />
-          </Route>
-        </Route>
-
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route
+          path="*"
+          element={
+            <Suspense fallback={<Message text="Loading…" />}>
+              <SignedInApp />
+            </Suspense>
+          }
+        />
       </Routes>
-      <Toaster theme="light" position="top-center" />
     </div>
   );
 }
