@@ -2,7 +2,7 @@ import { and, asc, between, eq, ilike, or, sql } from 'drizzle-orm';
 import { Router } from 'express';
 import { z } from 'zod';
 import { db } from '../db/index.js';
-import { services, shops } from '../db/schema.js';
+import { services, shopPhotos, shops } from '../db/schema.js';
 import { boundingBox, distanceKm } from '../lib/distance.js';
 import { AppError } from '../lib/errors.js';
 import { text } from '../lib/validation.js';
@@ -38,6 +38,8 @@ const publicColumns = {
   // "shops.id" is written out because Drizzle would shorten it to "id", which means reviews.id here.
   averageRating: sql<number | null>`(select avg(rating)::float8 from reviews where reviews.shop_id = shops.id)`,
   reviewCount: sql<number>`(select count(*)::int from reviews where reviews.shop_id = shops.id)`,
+  // Cloudinary's id for the shop front photo, or null. The client builds the image address from it.
+  frontPhotoId: sql<string | null>`(select public_id from shop_photos where shop_photos.shop_id = shops.id and shop_photos.kind = 'front')`,
 };
 
 export const shopsRouter = Router();
@@ -99,5 +101,17 @@ shopsRouter.get('/:id', async (req, res) => {
     .where(and(eq(services.shopId, id), eq(services.isActive, true)))
     .orderBy(asc(services.name), asc(services.id));
 
-  res.json({ ...shop, services: activeServices });
+  const photos = await db
+    .select({
+      id: shopPhotos.id,
+      kind: shopPhotos.kind,
+      publicId: shopPhotos.publicId,
+      width: shopPhotos.width,
+      height: shopPhotos.height,
+    })
+    .from(shopPhotos)
+    .where(eq(shopPhotos.shopId, id))
+    .orderBy(asc(shopPhotos.createdAt), asc(shopPhotos.id));
+
+  res.json({ ...shop, services: activeServices, photos });
 });

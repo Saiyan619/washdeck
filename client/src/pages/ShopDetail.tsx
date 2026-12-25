@@ -11,8 +11,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ApiError, errorMessage, useApi } from '@/lib/api';
+import { fullPhotoUrl, photoSrc } from '@/lib/images';
 import { formatKobo } from '@/lib/money';
-import type { ShopDetails } from '@/lib/shop';
+import type { ShopDetails, ShopPhoto } from '@/lib/shop';
 
 export function ShopDetail() {
   const { id } = useParams();
@@ -62,6 +63,15 @@ export function ShopDetail() {
       )}
       {shop && (
         <>
+          {shop.frontPhotoId && (
+            <img
+              {...photoSrc(shop.frontPhotoId, 1024, 400)}
+              alt={`The front of ${shop.name}`}
+              width={1024}
+              height={400}
+              className="aspect-[1024/400] w-full rounded-2xl bg-muted object-cover"
+            />
+          )}
           <div className="space-y-2">
             <h1 className="font-heading text-3xl font-semibold">{shop.name}</h1>
             <ShopRating average={shop.averageRating} count={shop.reviewCount} />
@@ -102,8 +112,51 @@ export function ShopDetail() {
               <Marker position={shop} icon={pinIcon} alt={shop.name} />
             </BaseMap>
           </div>
+          <MorePhotos shop={shop} />
         </>
       )}
     </main>
+  );
+}
+
+// Work photos, then the owner's photo. Each opens the whole photo in a new tab.
+function MorePhotos({ shop }: { shop: ShopDetails }) {
+  const photos = [
+    ...shop.photos.filter((photo) => photo.kind === 'work'),
+    ...shop.photos.filter((photo) => photo.kind === 'owner'),
+  ];
+  if (photos.length === 0) return null;
+
+  const caption = (photo: ShopPhoto) => (photo.kind === 'owner' ? 'The owner' : 'Their work');
+
+  return (
+    <section className="space-y-3">
+      <h2 className="font-heading text-xl font-semibold">Photos</h2>
+      <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        {photos.map((photo) => (
+          <li key={photo.id}>
+            <figure>
+              <a
+                href={fullPhotoUrl(photo.publicId)}
+                target="_blank"
+                rel="noreferrer"
+                className="block overflow-hidden rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring"
+              >
+                <img
+                  {...photoSrc(photo.publicId, 320, 320)}
+                  alt={`${caption(photo)} at ${shop.name}`}
+                  width={320}
+                  height={320}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-square w-full bg-muted object-cover transition-transform hover:scale-[1.03] motion-reduce:transition-none"
+                />
+              </a>
+              <figcaption className="mt-1.5 text-sm text-muted-foreground">{caption(photo)}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

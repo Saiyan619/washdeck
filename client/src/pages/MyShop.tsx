@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ErrorAlert } from '@/components/ErrorAlert';
 import { Message } from '@/components/Message';
 import { ServiceList } from '@/components/ServiceList';
+import { ShopPhotos } from '@/components/ShopPhotos';
 import { ShopForm } from '@/components/ShopForm';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -58,7 +59,7 @@ export function MyShop() {
         <ShopForm
           shop={shop ?? undefined}
           onSaved={(saved) => {
-            setShop({ ...saved, services: shop?.services ?? [] });
+            setShop({ ...saved, services: shop?.services ?? [], photos: shop?.photos ?? [] });
             setEditing(false);
           }}
           onCancel={shop ? () => setEditing(false) : undefined}
@@ -91,6 +92,7 @@ export function MyShop() {
         </div>
         <ErrorAlert message={actionError} />
       </section>
+      <ShopPhotos photos={shop.photos} onChange={load} />
       <ServiceList services={shop.services} onChange={load} />
     </main>
   );

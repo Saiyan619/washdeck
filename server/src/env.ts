@@ -11,6 +11,10 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   CLERK_PUBLISHABLE_KEY: z.string().startsWith('pk_'),
   CLERK_SECRET_KEY: z.string().startsWith('sk_'),
+  // Shop photos. The secret never leaves the server.
+  CLOUDINARY_CLOUD_NAME: z.string().min(1),
+  CLOUDINARY_API_KEY: z.string().min(1),
+  CLOUDINARY_API_SECRET: z.string().min(1),
 });
 
 const result = envSchema.safeParse(process.env);

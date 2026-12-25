@@ -1,12 +1,12 @@
 import { MapPin } from 'lucide-react';
 import { Link } from 'react-router';
+import { ShopFrontImage } from '@/components/ShopFrontImage';
 import { ShopRating } from '@/components/Rating';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Area } from '@/lib/geocode';
 import { formatDistance, type NearbyShop } from '@/lib/shop';
-import { Shopfront } from './drawings';
 
 export const SEARCH_RADIUS_KM = 25;
 const MAX_SHOWN = 5;
@@ -65,7 +65,7 @@ export function ShopResults({ area, shops, failed, onRetry, onClear }: Props) {
         {shops?.slice(0, MAX_SHOWN).map((shop) => (
           <li key={shop.id}>
             <Link to={shopLink(shop.id)} className="group block rounded-2xl">
-              <Shopfront id={shop.id} className="h-48 w-full rounded-2xl" />
+              <ShopFrontImage shop={shop} width={400} height={192} className="h-48 w-full rounded-2xl" />
               <div className="mt-3 flex items-baseline justify-between gap-3">
                 <h3 className="min-w-0 font-heading text-xl font-semibold group-hover:text-primary">{shop.name}</h3>
                 {shop.distanceKm !== null && (

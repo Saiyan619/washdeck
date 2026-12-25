@@ -11,6 +11,7 @@ import {
   smallint,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -61,6 +62,33 @@ export const services = pgTable(
     isActive: boolean('is_active').notNull().default(true),
   },
   (table) => [index('services_shop_id_idx').on(table.shopId)],
+);
+
+export const photoKind = pgEnum('photo_kind', ['front', 'owner', 'work']);
+
+// Photos live in Cloudinary. A shop has at most 1 front, 1 owner and 3 work photos (5 in all).
+// The database allows only one front and one owner photo. The server checks the 3 and 5 limits
+// in a transaction that locks the shop row first.
+export const shopPhotos = pgTable(
+  'shop_photos',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    shopId: uuid('shop_id')
+      .notNull()
+      .references(() => shops.id),
+    kind: photoKind('kind').notNull(),
+    // Cloudinary's id for the image, e.g. washdeck/shops/<shopId>/<uuid>.
+    publicId: text('public_id').notNull().unique(),
+    width: integer('width').notNull(),
+    height: integer('height').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('shop_photos_shop_id_idx').on(table.shopId),
+    uniqueIndex('shop_photos_one_front_or_owner_idx')
+      .on(table.shopId, table.kind)
+      .where(sql`${table.kind} in ('front', 'owner')`),
+  ],
 );
 
 export const orderStatus = pgEnum('order_status', [
@@ -153,4 +181,6 @@ export type OrderStatus = Order['status'];
 export type Shop = typeof shops.$inferSelect;
 export type Service = typeof services.$inferSelect;
 export type User = typeof users.$inferSelect;
+export type ShopPhoto = typeof shopPhotos.$inferSelect;
+export type PhotoKind = (typeof photoKind.enumValues)[number];
 export type Role = (typeof userRole.enumValues)[number];
